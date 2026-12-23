@@ -19,6 +19,7 @@ import re
 import unicodedata
 from collections.abc import Iterable, Iterator
 from dataclasses import MISSING, asdict, dataclass, field, fields
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -135,6 +136,14 @@ class Provision:
             "source_licence",
         ):
             value = getattr(self, name)
+            if isinstance(value, (bool, int, float, date)):
+                # Unquoted YAML: 1.10 has already become 1.1, so ask for the original.
+                kind = {bool: "true/false value", int: "number", float: "number"}
+                raise SchemaError(
+                    f"provision field {name!r} must be text, got the "
+                    f"{kind.get(type(value), 'date')} {value}; "
+                    "put the value in quotes, exactly as you want it stored"
+                )
             if not isinstance(value, str) or not value.strip():
                 raise SchemaError(f"provision field {name!r} must be a non-empty string")
         if not isinstance(self.jurisdiction, str) or not _JURISDICTION_RE.match(self.jurisdiction):

@@ -1,4 +1,5 @@
 import json
+from datetime import date
 
 import pytest
 
@@ -138,6 +139,26 @@ def test_provision_needs_text_or_ref():
 def test_provision_rejects_non_string_optional_fields(field, value):
     with pytest.raises(SchemaError, match=rf"{field} must be a string or null"):
         make_provision(**{field: value}).validate()
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "shown"),
+    [
+        ("provision_id", 1.1, "the number 1.1"),
+        ("title", 2024, "the number 2024"),
+        ("regulator", False, "the true/false value False"),
+        ("title", date(2024, 1, 31), "the date 2024-01-31"),
+    ],
+)
+def test_unquoted_provision_field_error_says_to_quote_it(field, value, shown):
+    with pytest.raises(SchemaError, match=f"{field!r} must be text, got {shown}; .* in quotes"):
+        make_provision(**{field: value}).validate()
+
+
+@pytest.mark.parametrize("value", ["", "  ", None])
+def test_empty_provision_field_error_is_unchanged(value):
+    with pytest.raises(SchemaError, match="'title' must be a non-empty string"):
+        make_provision(title=value).validate()
 
 
 def test_provision_rejects_bad_jurisdiction():

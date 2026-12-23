@@ -7,8 +7,10 @@ All notable changes to this project are recorded here.
 ### Fixed
 
 - A record whose `metadata.source_urls` is a single string is exported as a one-item list in `provenance.jsonl`, instead of being split into characters (#125).
+- The placeholder check rejects a reference ending in a Unicode ellipsis "…" as well as "..." (#126).
 - regllm build keeps at least one provision for training when --eval-fraction is high, and names the flag when its value is out of range (#24).
 - Preference exports drop the punctuation after the old verdict when they reverse it, so a reference starting "No," or "Yes:" no longer gives a rejected answer such as "Yes. , the firm ..." (#106).
+- A provision id, title or other required text field that YAML or JSON reads as a number, true/false or a date fails with a message that shows the value and says to put it in quotes (#103).
 - `regllm validate --provisions` accepts a build output directory and distinguishes a missing provisions file from an empty one, naming the resolved file in errors (#109).
 - Provision files with non-string `text`, `text_ref` or `retrieved_at` values report a schema error naming the source file instead of a traceback or silently coercing the value (#104).
 - Records must give `schema_version` as the integer 1: `true`, `1.0` and `"1"` are rejected, and the error shows the value as written (#107).

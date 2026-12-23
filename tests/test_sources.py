@@ -170,3 +170,9 @@ def test_yaml_retrieved_at_date_is_preserved(tmp_path):
 def test_missing_directory(tmp_path):
     with pytest.raises(SourceError, match="not found"):
         list(LocalTextAdapter(tmp_path / "nope").provisions())
+
+
+def test_numeric_front_matter_id_error_names_file_and_quoting(tmp_path):
+    (tmp_path / "a.md").write_text(FRONT.format(pid="1.10", body="A firm shall file."))
+    with pytest.raises(SourceError, match=r"a\.md: .*'provision_id'.* number 1\.1; .* quotes"):
+        list(LocalTextAdapter(tmp_path).provisions())
