@@ -96,3 +96,10 @@ def test_llm_grounding_failure_names_30_percent_threshold(provision):
     assert report.failure_counts()["grounded"] == 1
     _, fails = report.failed[0]
     assert any(f.check == "grounded" and "need 30%" in f.detail for f in fails)
+
+
+def test_unicode_ellipsis_placeholder_rejected(provision):
+    (r, *_) = _records(provision)
+    bad = dataclasses.replace(r, reference="The firm shall report\u2026")
+    report = run_checks([bad], [provision])
+    assert report.failure_counts()["no_placeholders"] == 1
