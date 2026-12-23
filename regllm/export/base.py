@@ -128,13 +128,15 @@ class Target:
 
 def provenance_fields(record: Record) -> dict[str, Any]:
     """Traceability fields carried with every exported row."""
+    raw_urls = record.metadata.get("source_urls", [])
+    source_urls = [raw_urls] if isinstance(raw_urls, str) else list(raw_urls or [])
     return {
         "regllm_id": record.id,
         "task": record.task,
         "split": record.split,
         "citations": list(record.citations),
         "provenance": dict(record.provenance),
-        "source_urls": list(record.metadata.get("source_urls", [])),
+        "source_urls": source_urls,
     }
 
 

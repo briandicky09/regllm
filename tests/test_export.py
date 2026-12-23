@@ -132,6 +132,21 @@ def test_split_rule_and_provenance(target, many_records, tmp_path):
         assert len(rows(out / p["file"])) >= p["line"]
 
 
+def test_provenance_wraps_string_source_url(records):
+    import dataclasses
+
+    from regllm.export.base import provenance_fields
+
+    (rec, *_) = records
+    url = "https://www.ecfr.gov/current/title-17/section-240.15c3-1"
+    with_str = dataclasses.replace(rec, metadata={**rec.metadata, "source_urls": url})
+    assert provenance_fields(with_str)["source_urls"] == [url]
+    with_list = dataclasses.replace(rec, metadata={**rec.metadata, "source_urls": [url]})
+    assert provenance_fields(with_list)["source_urls"] == [url]
+    with_none = dataclasses.replace(rec, metadata={**rec.metadata, "source_urls": None})
+    assert provenance_fields(with_none)["source_urls"] == []
+
+
 @pytest.mark.parametrize("target", sorted(set(TARGETS) - {"mlflow"}))
 def test_split_train_writes_no_eval_files(target, many_records, tmp_path):
     out, ctx = run(many_records, target, tmp_path, split="train")
